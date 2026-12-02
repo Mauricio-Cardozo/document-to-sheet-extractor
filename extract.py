@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, csv, re, sys, warnings
+import argparse, csv, re, sys, unicodedata, warnings
 from pathlib import Path
 from difflib import SequenceMatcher
 
@@ -8,8 +8,45 @@ import pandas as pd
 warnings.filterwarnings("ignore")
 
 
+SIZE_TOKENS = {
+    "xs", "s", "m", "l", "xl", "xxl", "xxxl",
+    "chico", "chica", "mediano", "mediana", "grande", "small", "medium", "large",
+}
+UNIT_PATTERNS = [
+    (r"(litros|litro|lts|lt|l)", "l"),
+    (r"(kilos|kilo|kgs|kg)", "kg"),
+    (r"(gramos|grs|gr|g)", "g"),
+    (r"(ml)", "ml"),
+]
+NUMBER_RE = r"\d+(?:[.,]\d+)?"
+# A number plus its (already normalized) unit, so "500g" and "500kg" differ
+QUANTITY_RE = NUMBER_RE + r"(?:ml|kg|l|g)?"
+
+
+def _normalize_name(s: str) -> str:
+    s = unicodedata.normalize("NFKD", str(s).lower())
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    for pattern, unit in UNIT_PATTERNS:
+        s = re.sub(rf"({NUMBER_RE})\s*{pattern}\b", rf"\g<1>{unit}", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def _similar(a: str, b: str) -> float:
-    return SequenceMatcher(None, a.lower(), b.lower()).ratio()
+    return SequenceMatcher(None, a, b).ratio()
+
+
+def _sizes(s: str) -> set[str]:
+    return {t for t in re.split(r"[^a-z0-9]+", s) if t in SIZE_TOKENS}
+
+
+def _is_duplicate(a: str, b: str) -> bool:
+    """True only if the names are near-identical AND share the same numbers and sizes."""
+    na, nb = _normalize_name(a), _normalize_name(b)
+    if _similar(na, nb) <= 0.85:
+        return False
+    if set(re.findall(QUANTITY_RE, na)) != set(re.findall(QUANTITY_RE, nb)):
+        return False
+    return _sizes(na) == _sizes(nb)
 
 
 def load_file(path: str) -> pd.DataFrame:
@@ -53,6 +90,24 @@ def normalize_column(name: str) -> str:
     return name
 
 
+def dedupe(df: pd.DataFrame) -> pd.DataFrame:
+    # Exact SKU first (empty SKUs are never treated as duplicates)
+    if "sku" in df.columns:
+        sku = df["sku"].fillna("").astype(str).str.strip()
+        df = df[~(sku.ne("") & sku.duplicated())]
+    # Then fuzzy match on name, keeping size/volume variants
+    if "name" in df.columns:
+        seen, keep = [], []
+        for n in df["name"].fillna("").astype(str):
+            if any(_is_duplicate(n, s) for s in seen):
+                keep.append(False)
+            else:
+                seen.append(n)
+                keep.append(True)
+        df = df[keep]
+    return df.reset_index(drop=True)
+
+
 def clean(df: pd.DataFrame) -> pd.DataFrame:
     # Drop fully empty rows/cols
     df = df.dropna(how="all").dropna(axis=1, how="all")
@@ -70,19 +125,7 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
             .str.replace(",", ".", regex=False)
         )
         df["price"] = pd.to_numeric(df["price"], errors="coerce").fillna(0).astype(int)
-    # Fuzzy dedup on name
-    if "name" in df.columns:
-        seen, keep = [], []
-        names = df["name"].astype(str).tolist()
-        for n in names:
-            dup = any(_similar(n, s) > 0.85 for s in seen)
-            if not dup:
-                seen.append(n)
-                keep.append(True)
-            else:
-                keep.append(False)
-        df = df[keep].reset_index(drop=True)
-    return df
+    return dedupe(df)
 
 
 def main():
