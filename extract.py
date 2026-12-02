@@ -49,6 +49,30 @@ def _is_duplicate(a: str, b: str) -> bool:
     return _sizes(na) == _sizes(nb)
 
 
+def parse_price(s) -> float | None:
+    if s is None:
+        return None
+    s = re.sub(r"[^\d.,]", "", str(s))
+    if not re.search(r"\d", s):
+        return None
+    if "." in s and "," in s:
+        dec = "." if s.rfind(".") > s.rfind(",") else ","
+        thousands = "," if dec == "." else "."
+        s = s.replace(thousands, "").replace(dec, ".")
+    elif "." in s or "," in s:
+        sep = "." if "." in s else ","
+        after_last = s.rsplit(sep, 1)[1]
+        if len(after_last) == 3:
+            s = s.replace(sep, "")
+        else:
+            head, tail = s.rsplit(sep, 1)
+            s = head.replace(sep, "") + "." + tail
+    try:
+        return round(float(s), 2)
+    except ValueError:
+        return None
+
+
 def load_file(path: str) -> pd.DataFrame:
     p = Path(path)
     if p.suffix == ".pdf":
@@ -110,21 +134,17 @@ def dedupe(df: pd.DataFrame) -> pd.DataFrame:
 
 def clean(df: pd.DataFrame) -> pd.DataFrame:
     # Drop fully empty rows/cols
-    df = df.dropna(how="all").dropna(axis=1, how="all")
+    df = df.dropna(how="all").dropna(axis=1, how="all").copy()
     # Normalize column names
     df.columns = [normalize_column(c) for c in df.columns]
     # Drop duplicate columns
-    df = df.loc[:, ~df.columns.duplicated()]
+    df = df.loc[:, ~df.columns.duplicated()].copy()
     # Normalize price column
     if "price" in df.columns:
-        df["price"] = (
-            df["price"]
-            .astype(str)
-            .str.replace(r"[^\d.,]", "", regex=True)
-            .str.replace(".", "", regex=False)
-            .str.replace(",", ".", regex=False)
-        )
-        df["price"] = pd.to_numeric(df["price"], errors="coerce").fillna(0).astype(int)
+        df["price"] = df["price"].map(parse_price).astype(float)
+        bad = int(df["price"].isna().sum())
+        if bad:
+            print(f"Warning: {bad} rows had an unreadable price, left empty")
     return dedupe(df)
 
 
