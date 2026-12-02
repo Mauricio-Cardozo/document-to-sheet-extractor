@@ -3,3 +3,5 @@ __pycache__/
 venv/
 .env
 output/*.csv
+.pytest_cache/
+output/

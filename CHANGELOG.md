@@ -1,0 +1,12 @@
+# Changelog
+
+## [1.1.0] - 2026-12-02
+
+### Fixed
+- Fuzzy dedup no longer removes size or volume variants; exact SKU dedup runs first.
+- Prices with dot or comma decimals are parsed correctly; unreadable prices are left empty.
+- Header rows repeated on every page of a PDF are removed.
+- Warnings filter limited to openpyxl; `--sheets` handles missing credentials.
+
+### Added
+- Tests, CI workflow and MIT license.

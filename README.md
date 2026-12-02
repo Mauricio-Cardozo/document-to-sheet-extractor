@@ -1,3 +1,5 @@
+![tests](https://github.com/mauricio-cardozo/document-to-sheet-extractor/actions/workflows/tests.yml/badge.svg)
+
 # Document-to-Sheet Extractor
 
 **Stop manually retyping supplier PDFs and Excel files into your spreadsheets.**
@@ -18,33 +20,50 @@ This tool takes that mess and outputs clean, structured data — ready to import
 # 1. Install
 pip install -r requirements.txt
 
-# 2. Run on any PDF or Excel
-python extract.py sample_data/supplier_list.pdf
+# 2. Run on any PDF, Excel or CSV
+python extract.py sample_data/supplier_list.csv
+# or: python extract.py your_supplier_list.pdf -o clean.csv
 
 # 3. Get your clean CSV
 ```
 
 Your output lands in `output/` as a CSV ready to open in Excel, import to Shopify/WooCommerce, or push to Google Sheets.
 
+## Example run
+
+![Terminal output](screenshots/terminal-output.png)
+
 ## Features
 
-- **PDF and Excel input** — detects format automatically
-- **Fuzzy dedup** — catches duplicates even when names differ slightly
+- **PDF, Excel and CSV/TSV input** — detects format automatically
+- **Fuzzy dedup** — catches duplicates even when names differ slightly ("Cama Perro Grande" / "Cama Perro GRANDE"), and dedups by exact SKU when there is one
+- **Keeps real variants** — "Collar Talle S" and "Collar Talle M", or "Comedero 5L" and "Comedero 10L", are different products and are never merged
+- **Price parsing** — understands `$8000`, `8.540`, `12.50`, `1.500,00` and `1,234.56`; unreadable prices are left empty (never turned into 0) and reported
 - **Column normalization** — maps "precio", "PRECIO", "$" to a standard format
-- **Smart headers** — auto-detects which row has the column names
+- **Multi-page PDFs** — header rows repeated on every page are removed
 - **Google Sheets export** — optional, one flag away
 
 ## Example
 
 ```bash
-python extract.py sample_data/supplier_list.pdf --sheets
-# → prompts for Google Sheets link → pushes clean data there
+python extract.py sample_data/supplier_list.csv --sheets
+# → asks for the Google Sheets name → pushes clean data there
 ```
 
 ## How it works
 
-pdfplumber extracts tables from PDF → pandas normalizes columns → rapidfuzz catches fuzzy duplicates → clean CSV/Sheets out. Full tech details in the code.
+pdfplumber extracts tables from PDF → pandas normalizes columns and prices → fuzzy matching (difflib) catches duplicates while keeping size/volume variants → clean CSV/Sheets out. Full tech details in the code.
 
 ---
 
-**Tech stack:** Python · pdfplumber · openpyxl · pandas · rapidfuzz · gspread
+**Tech stack:** Python · pdfplumber · openpyxl · pandas · gspread
+
+## Running tests
+
+```bash
+pip install -r requirements-dev.txt && pytest
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
