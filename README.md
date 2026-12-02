@@ -29,6 +29,10 @@ python extract.py sample_data/supplier_list.csv
 
 Your output lands in `output/` as a CSV ready to open in Excel, import to Shopify/WooCommerce, or push to Google Sheets.
 
+## Example run
+
+![Terminal output](screenshots/terminal-output.png)
+
 ## Features
 
 - **PDF, Excel and CSV/TSV input** — detects format automatically
