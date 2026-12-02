@@ -73,9 +73,19 @@ def parse_price(s) -> float | None:
         return None
 
 
+def _drop_repeated_headers(rows: list[list[str]]) -> list[list[str]]:
+    """Multi-page PDFs often repeat the header row on every page."""
+    if not rows:
+        return rows
+    key = lambda r: [c.strip().lower() for c in r]
+    header = key(rows[0])
+    return [rows[0]] + [r for r in rows[1:] if key(r) != header]
+
+
 def load_file(path: str) -> pd.DataFrame:
     p = Path(path)
-    if p.suffix == ".pdf":
+    suffix = p.suffix.lower()
+    if suffix == ".pdf":
         import pdfplumber
 
         rows = []
@@ -87,11 +97,12 @@ def load_file(path: str) -> pd.DataFrame:
                         rows.append([c.strip() if c else "" for c in row])
         if not rows:
             sys.exit(f"No tables found in {path}")
+        rows = _drop_repeated_headers(rows)
         return pd.DataFrame(rows[1:], columns=rows[0])
-    elif p.suffix in (".xls", ".xlsx"):
+    elif suffix in (".xls", ".xlsx"):
         return pd.read_excel(p, dtype=str)
-    elif p.suffix in (".csv", ".tsv"):
-        sep = "\t" if p.suffix == ".tsv" else ","
+    elif suffix in (".csv", ".tsv"):
+        sep = "\t" if suffix == ".tsv" else ","
         return pd.read_csv(p, sep=sep, dtype=str)
     else:
         sys.exit(f"Unsupported format: {p.suffix}")
