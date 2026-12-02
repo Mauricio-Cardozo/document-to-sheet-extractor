@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
-import argparse, csv, re, sys, unicodedata, warnings
+import argparse, re, sys, unicodedata, warnings
 from pathlib import Path
 from difflib import SequenceMatcher
 
 import pandas as pd
-
-warnings.filterwarnings("ignore")
-
 
 SIZE_TOKENS = {
     "xs", "s", "m", "l", "xl", "xxl", "xxxl",
@@ -160,23 +157,23 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Extract & clean data from PDF/Excel")
-    parser.add_argument("input", help="Path to PDF or Excel file")
-    parser.add_argument("--output", "-o", default=None, help="Output CSV path")
+    parser = argparse.ArgumentParser(description="Extract & clean data from PDF/Excel/CSV")
+    parser.add_argument("input", help="Path to a PDF, Excel, CSV or TSV file")
+    parser.add_argument("--output", "-o", default=None, help="Output CSV path (default: output/<input>_clean.csv)")
     parser.add_argument("--sheets", action="store_true", help="Push to Google Sheets")
     args = parser.parse_args()
 
+    warnings.filterwarnings("ignore", module="openpyxl")
+
     df = load_file(args.input)
     df = clean(df)
-
-    output_dir = Path("output")
-    output_dir.mkdir(exist_ok=True)
 
     if args.output:
         out_path = Path(args.output)
     else:
         stem = Path(args.input).stem
-        out_path = output_dir / f"{stem}_clean.csv"
+        out_path = Path("output") / f"{stem}_clean.csv"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
 
     df.to_csv(out_path, index=False)
     print(f"✓ Cleaned {len(df)} rows → {out_path}")
@@ -187,13 +184,13 @@ def main():
             from google.auth.exceptions import DefaultCredentialsError
 
             gc = gspread.service_account()
-            sh = gc.open(input("Paste Google Sheets name: "))
+            sh = gc.open(input("Google Sheets name: "))
             sh.sheet1.clear()
-            sh.sheet1.update([df.columns.tolist()] + df.values.tolist())
+            sh.sheet1.update([df.columns.tolist()] + df.fillna("").values.tolist())
             print(f"✓ Pushed to Google Sheets: {sh.title}")
         except ImportError:
             sys.exit("Install gspread: pip install gspread")
-        except DefaultCredentialsError:
+        except (DefaultCredentialsError, FileNotFoundError):
             sys.exit("Set up Google service account: https://docs.gspread.org/")
 
 
