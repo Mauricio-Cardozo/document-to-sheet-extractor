@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean a supplier price list | Document-to-Sheet Extractor</title>
+<meta name="description" content="Turn a supplier's PDF, Excel or CSV price list into a clean CSV. It runs in your browser, so your file is never uploaded.">
+<meta property="og:title" content="Clean a supplier price list in your browser">
+<meta property="og:description" content="Duplicates out, prices fixed, columns named. Your file is never uploaded.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23cfe6d6'/><path d='M2 11 14 5' stroke='%23c42b1c' stroke-width='2.5'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&family=Martian+Mono:wdth,wght@75..100,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Your supplier’s list, ready to import</h1>
+    <p>Choose a PDF, Excel or CSV price list. Duplicates come out, prices become numbers and columns get standard names. It all runs in this page: <strong>your file is never uploaded.</strong></p>
+    <div class="actions">
+      <label class="button" for="file">Choose a file</label>
+      <input id="file" type="file" accept=".pdf,.xlsx,.csv,.tsv">
+      <span>or try a sample:</span>
+      <button id="sample-csv" type="button">messy CSV</button>
+      <button id="sample-pdf" type="button">two-page PDF</button>
+    </div>
+  </header>
+
+  <p id="status" role="status">Loading the sample.</p>
+
+  <div id="sheets">
+    <section class="printout" aria-labelledby="raw-title">
+      <h2 id="raw-title">What the supplier sent <span id="raw-name"></span></h2>
+      <div class="scroll" tabindex="0" role="region" aria-label="Original rows"><table id="raw"></table></div>
+    </section>
+    <section class="clean" aria-labelledby="clean-title">
+      <div class="bar">
+        <h2 id="clean-title">What you import</h2>
+        <a id="download" class="button">Download CSV</a>
+      </div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Clean rows"><table id="clean"></table></div>
+    </section>
+  </div>
+
+  <footer>
+    <p>This is a demo of an open-source Python tool that also exports to Google Sheets and has no row limit. Need it adapted to your supplier’s format? <a href="https://github.com/Mauricio-Cardozo">Contact Mauricio Cardozo</a> or <a href="https://github.com/Mauricio-Cardozo/document-to-sheet-extractor">read the code</a>.</p>
+  </footer>
+</main>
+<div class="drop" aria-hidden="true">Drop your price list</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

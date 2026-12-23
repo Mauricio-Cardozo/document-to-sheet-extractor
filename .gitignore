@@ -5,3 +5,4 @@ venv/
 output/*.csv
 .pytest_cache/
 output/
+_site/
