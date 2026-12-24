@@ -79,3 +79,8 @@ def test_load_file_csv_and_tsv(tmp_path, name, sep):
     df = extract.load_file(str(path))
     assert list(df.columns) == ["Producto", "PRECIO"]
     assert df.iloc[0].tolist() == ["Cama", "1500"]
+
+
+def test_csv_prices_have_two_decimals_and_other_columns_are_untouched():
+    df = pd.DataFrame({"Producto": ["A", "B", "C"], "PRECIO": ["$8000", "6.5", "N/A"], "Stock": ["3", "1.5", "2"]})
+    assert extract.to_csv(extract.clean(df)) == "name,price,stock\nA,8000.00,3\nB,6.50,1.5\nC,,2\n"
