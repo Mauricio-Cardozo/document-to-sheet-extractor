@@ -13,6 +13,8 @@ function status(text, kind = "") {
   $("status").textContent = text;
   $("status").className = kind;
   $("sheets").setAttribute("aria-busy", String(kind === "busy"));
+  $("download").hidden = kind !== "";
+  if (kind) $("status").scrollIntoView({ block: "nearest" });
 }
 
 function el(tag, text, className) {
@@ -47,6 +49,7 @@ function show(result, name) {
     if (!(i in removed)) return;
     tr.className = "removed";
     tr.style.setProperty("--i", mark++);
+    [...tr.children].slice(1).forEach((td) => td.replaceChildren(el("s", td.textContent)));
     tr.children[1].append(el("span", removed[i], "note"));
   });
 
@@ -73,7 +76,7 @@ function show(result, name) {
   URL.revokeObjectURL(csvUrl);
   csvUrl = URL.createObjectURL(new Blob(["\ufeff", result.csv], { type: "text/csv" }));
   $("download").href = csvUrl;
-  $("download").download = name.replace(/\.[^.]+$/, "") + "_clean.csv";
+  $("clean-name").textContent = $("download").download = name.replace(/\.[^.]+$/, "") + "_clean.csv";
 }
 
 function run(name, bytes) {
@@ -82,7 +85,10 @@ function run(name, bytes) {
   worker.onmessage = ({ data }) => {
     if (data.id !== job) return;
     if (data.step) return status(data.step, "busy");
-    if (data.result) return show(data.result, name);
+    if (data.result) {
+      show(data.result, name);
+      return reveal();
+    }
     console.error(data.detail);
     status(
       data.error
@@ -116,11 +122,16 @@ async function csvSample() {
   show(await response.json(), "supplier_list.csv");
 }
 
+const reveal = () => $("result").scrollIntoView({ block: "start" });
+
 $("file").addEventListener("change", (event) => {
   open(event.target.files[0]);
   event.target.value = "";
 });
-$("sample-csv").addEventListener("click", csvSample);
+$("sample-csv").addEventListener("click", async () => {
+  await csvSample();
+  reveal();
+});
 $("sample-pdf").addEventListener("click", async () => {
   const response = await fetch("samples/supplier_list.pdf");
   run("supplier_list.pdf", await response.arrayBuffer());
