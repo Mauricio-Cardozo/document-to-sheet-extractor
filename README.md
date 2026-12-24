@@ -8,6 +8,8 @@ If you run an e-commerce store, you know the drill: your supplier sends a price 
 
 This tool takes that mess and outputs clean, structured data — ready to import into your store or Google Sheets.
 
+**[Try it in your browser](https://mauricio-cardozo.github.io/document-to-sheet-extractor/)**: no install, and your file is never uploaded.
+
 ## Before → After
 
 ![Document-to-Sheet Extractor](screenshots/before-after.png)
@@ -57,6 +59,15 @@ pdfplumber extracts tables from PDF → pandas normalizes columns and prices →
 ---
 
 **Tech stack:** Python · pdfplumber · openpyxl · pandas · gspread
+
+## Web demo
+
+`web/` runs the same `extract.py` in the browser with [Pyodide](https://pyodide.org), so there is no server. To run it locally:
+
+```bash
+mkdir -p _site && cp -r web/. extract.py _site/
+python -m http.server -d _site
+```
 
 ## Running tests
 

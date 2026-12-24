@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean a supplier price list | Document-to-Sheet Extractor</title>
+<meta name="description" content="Turn a supplier's PDF, Excel or CSV price list into a clean CSV. It runs in your browser, so your file is never uploaded.">
+<meta property="og:title" content="Clean a supplier price list in your browser">
+<meta property="og:description" content="Duplicates out, prices fixed, columns named. Your file is never uploaded.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%230b7048'/><path d='M4 5.5h8M4 8.5h8M4 11.5h5' stroke='%23fff' stroke-width='1.5' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+  <a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="currentColor"/><path d="M6 8h12M6 12.5h12M6 17h7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>Document-to-Sheet</a>
+  <a href="https://github.com/Mauricio-Cardozo/document-to-sheet-extractor">View the code</a>
+</nav>
+<main>
+  <header>
+    <h1>Clean up a supplier price list</h1>
+    <p>Turn a messy PDF, Excel or CSV into a sheet you can import. Duplicates come out, prices become numbers and columns get standard names.</p>
+  </header>
+
+  <div class="picker">
+    <label class="button big" for="file">Choose a file</label>
+    <input id="file" type="file" accept=".pdf,.xlsx,.csv,.tsv">
+    <p class="or-drop">or drop it here</p>
+    <p class="private"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Your file is never uploaded. It’s cleaned inside this page.</p>
+  </div>
+  <p class="samples">No file at hand? Try a <button id="sample-csv" type="button">messy CSV</button> or a <button id="sample-pdf" type="button">two-page PDF</button></p>
+
+  <section id="result" aria-label="Result">
+    <p id="status" role="status">Loading the sample.</p>
+    <a id="download" class="button" hidden>Download clean CSV</a>
+
+    <div id="sheets">
+      <section class="sheet before" aria-labelledby="raw-title">
+        <div class="bar"><h2 id="raw-title">Before</h2><span id="raw-name"></span></div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Original rows"><table id="raw"></table></div>
+      </section>
+      <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <section class="sheet after" aria-labelledby="clean-title">
+        <div class="bar"><h2 id="clean-title">After</h2><span id="clean-name"></span></div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Clean rows"><table id="clean"></table></div>
+      </section>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>Need it adapted to your supplier’s format? <a href="https://github.com/Mauricio-Cardozo">Contact Mauricio Cardozo</a></p>
+  <p>This is a demo of an open-source Python tool. The full version also exports to Google Sheets and has no row limit.</p>
+</footer>
+<div class="drop" aria-hidden="true">Drop your price list</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
