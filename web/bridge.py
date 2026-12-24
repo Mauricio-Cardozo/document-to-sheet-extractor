@@ -10,7 +10,9 @@ ROW = "_row"
 
 
 def _cell(value) -> str:
-    return "" if value is None or value != value else str(value)
+    if value is None or value != value:
+        return ""
+    return f"{value:.2f}" if isinstance(value, float) else str(value)
 
 
 def _reason(i: int, kept: list[int], skus: list[str], names: list[str]) -> str:
@@ -64,7 +66,7 @@ def process(path: str, limit: int = 300) -> dict:
         "removed": removed,
         "unreadable_prices": sum(1 for p in prices if p != p),
         "total": total,
-        "csv": clean.to_csv(index=False),
+        "csv": extract.to_csv(clean),
     }
 
 

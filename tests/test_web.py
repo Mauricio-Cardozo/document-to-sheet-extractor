@@ -23,6 +23,8 @@ def test_explains_removed_rows(tmp_path):
     assert result["removed"] == {1: "same SKU as row 1", 2: "same product as row 1"}
     assert result["unreadable_prices"] == 1
     assert "_row" not in result["csv"]
+    assert [row[2] for row in result["clean"]["rows"]] == ["10.00", ""]
+    assert "Bowl 5L,A1,10.00\n" in result["csv"]
 
 
 def test_pdf_sample_drops_the_repeated_header():
