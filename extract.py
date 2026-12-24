@@ -156,6 +156,11 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
     return dedupe(df)
 
 
+def to_csv(df: pd.DataFrame, path=None) -> str | None:
+    """Write the CSV (or return it as text). Price is the only float column."""
+    return df.to_csv(path, index=False, float_format="%.2f")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Extract & clean data from PDF/Excel/CSV")
     parser.add_argument("input", help="Path to a PDF, Excel, CSV or TSV file")
@@ -175,7 +180,7 @@ def main():
         out_path = Path("output") / f"{stem}_clean.csv"
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    df.to_csv(out_path, index=False)
+    to_csv(df, out_path)
     print(f"✓ Cleaned {len(df)} rows → {out_path}")
 
     if args.sheets:
