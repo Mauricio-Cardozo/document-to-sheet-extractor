@@ -1,9 +1,9 @@
-Producto,PRECIO,Stock,SKU,Marca
-Cepillo Auto. Quita Pelos,$8000,N/A,BR-001,
-Guante QUIta PELOS,8.540,15,MAyK 00135,MayK
-Guante Quita Pelos Mascotas,8540,15,MAyK 00135,MayK
-Corral Plegable (CHICA),1,N/A,Fordablepetplayten,
-Cama Perro Grande,15000,8,CP-002,HogarCan
-Cama Perro GRANDE,15000,8,CP-002,HogarCan
-Comedero Automatico 5L,22000,3,,PetFeed
-Bebedero tipo fuente,18500,12,BF-001,
+Product,PRICE,Qty,Code,Brand
+Self-Cleaning Pet Brush,$18.5,N/A,BR001,
+Pet hair GLOVE,12.90,15,GL135,Pawline
+Pet Hair Remover Glove,$12.9,15,GL135,Pawline
+Heavy-Duty Dog Crate,"$1,120.00",2,CR040,
+Orthopedic Dog Bed,45,8,,Nestly
+Orthopedic dog BED,45.00,8,,Nestly
+Automatic Feeder 5L,89.99,3,,Feedwell
+Pet Water Fountain,34.5,12,WF001,
