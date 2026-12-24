@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.0] - 2026-12-24
+
+### Added
+- Web demo that runs the extractor in the browser and shows why each duplicate was removed.
+
 ## [1.1.0] - 2026-12-02
 
 ### Fixed
