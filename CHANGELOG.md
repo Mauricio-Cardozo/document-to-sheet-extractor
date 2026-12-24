@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.3.0] - 2026-12-24
 
 ### Changed
 - Prices in the CSV always have two decimals (`8000.00`, `6.50`).
