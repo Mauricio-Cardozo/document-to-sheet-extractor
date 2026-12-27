@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.4.1] - 2026-12-27
+
+### Fixed
+- Products that differ only in color or model ("Dog Bowl Red" and "Dog Bowl Blue") are no longer removed as duplicates.
+- Two products with the same name and different SKUs are both kept.
+
 ## [1.4.0] - 2026-12-27
 
 ### Added
