@@ -76,6 +76,14 @@ td:nth-child(2) { min-width: 9rem; }
 .note { display: block; width: max-content; max-width: 11rem; margin-top: .3rem; color: var(--red); font-size: .875rem; font-weight: 600; }
 .check { color: var(--red); font-weight: 600; }
 
+.about { margin-top: 4.5rem; text-align: left; }
+.about > h2 { font-size: clamp(1.6rem, 3.5vw, 2.1rem); letter-spacing: -.02em; text-align: center; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2rem 3rem; margin-top: 1.75rem; }
+h3 { margin: 0; font-size: 1.15rem; }
+.about ol, .about ul { margin: .7rem 0 0; padding-left: 1.25rem; color: var(--soft); }
+.about li + li { margin-top: .55rem; }
+.about li::marker, .about b { color: var(--ink); font-weight: 600; }
+
 footer { padding: 2.25rem 1.25rem 2.5rem; background: var(--card); border-top: 1px solid var(--line); }
 footer p + p { max-width: 38rem; margin: .5rem auto 0; color: var(--soft); font-size: .95rem; text-wrap: balance; }
 footer a { font-weight: 600; }

@@ -48,6 +48,39 @@
       </section>
     </div>
   </section>
+
+  <section class="about" aria-labelledby="about-title">
+    <h2 id="about-title">What this tool does</h2>
+    <div class="columns">
+      <div>
+        <h3>With your file</h3>
+        <ol>
+          <li>Reads the tables in a PDF, Excel or CSV and joins the ones split across PDF pages.</li>
+          <li>Gives common columns one name, so “Code” becomes “sku” and “Qty” becomes “stock”.</li>
+          <li>Turns prices such as “$1,234.56” into numbers. If one can’t be read, it’s left empty and marked.</li>
+          <li>Removes repeated products, by SKU or by a nearly identical name. Different sizes are kept.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>What it leaves to you</h3>
+        <ul>
+          <li>It doesn’t read scanned PDFs or photos. The text has to be selectable.</li>
+          <li>It doesn’t fix product names or fill in missing data.</li>
+          <li>It gives you a clean sheet, not a store’s own import format.</li>
+          <li>Names can be alike by chance, so check the removed rows. Each one shows its reason.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>How it’s built</h3>
+        <ul>
+          <li><b>Python and pandas</b> clean the columns, prices and rows.</li>
+          <li><b>pdfplumber</b> finds tables in PDFs and <b>openpyxl</b> reads Excel.</li>
+          <li><b>difflib</b> measures how alike two product names are.</li>
+          <li><b>Pyodide</b> runs that same Python in your browser, so there’s no server.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
 </main>
 <footer>
   <p>Need it adapted to your supplier’s format? <a href="https://github.com/Mauricio-Cardozo">Contact Mauricio Cardozo</a></p>
