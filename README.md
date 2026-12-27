@@ -39,7 +39,7 @@ Your output lands in `output/` as a CSV ready to open in Excel, import to Shopif
 
 - **PDF, Excel and CSV/TSV input** — detects format automatically
 - **Fuzzy dedup** — catches duplicates even when names differ slightly ("Cama Perro Grande" / "Cama Perro GRANDE"), and dedups by exact SKU when there is one
-- **Keeps real variants** — "Collar Talle S" and "Collar Talle M", or "Comedero 5L" and "Comedero 10L", are different products and are never merged
+- **Keeps real variants** — "Collar Talle S" and "Collar Talle M", or "Comedero 5L" and "Comedero 10L", are different products and are never merged. The same goes for another color, model or SKU
 - **Price parsing** — understands `$8000`, `8.540`, `12.50`, `1.500,00` and `1,234.56`; unreadable prices are left empty (never turned into 0) and reported
 - **Column normalization** — maps "precio", "PRECIO", "$" to a standard format
 - **Multi-page PDFs** — header rows repeated on every page are removed
@@ -54,7 +54,7 @@ python extract.py sample_data/supplier_list.csv --sheets
 
 ## How it works
 
-pdfplumber extracts tables from PDF → pandas normalizes columns and prices → fuzzy matching (difflib) catches duplicates while keeping size/volume variants → clean CSV/Sheets out. Full tech details in the code.
+pdfplumber extracts tables from PDF → pandas normalizes columns and prices → fuzzy matching (difflib) catches duplicates while keeping sizes, colors and models apart → clean CSV/Sheets out. Full tech details in the code.
 
 ---
 
