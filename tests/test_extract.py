@@ -49,6 +49,19 @@ def test_dedup_unifies_units():
     assert not extract._is_duplicate("Alimento 500 gr", "Alimento 500 kg")
 
 
+@pytest.mark.parametrize("a, b", [
+    ("Stainless Steel Dog Bowl Red", "Stainless Steel Dog Bowl Blue"),
+    ("Wireless Mouse", "Wireless Mouse Pad"),
+])
+def test_other_colors_and_models_are_not_duplicates(a, b):
+    assert not extract._is_duplicate(a, b)
+
+
+def test_typos_and_plurals_are_duplicates():
+    assert extract._is_duplicate("Strawberry Jam", "STRAWBERY jam")
+    assert extract._is_duplicate("Dog Bowl Red", "Dog Bowls Red")
+
+
 def test_dedup_by_sku_ignores_empty():
     df = pd.DataFrame({
         "name": ["Guante Quita Pelos", "Guante Mascotas", "Pelota", "Hueso"],
@@ -56,6 +69,11 @@ def test_dedup_by_sku_ignores_empty():
     })
     out = extract.dedupe(df)
     assert out["name"].tolist() == ["Guante Quita Pelos", "Pelota", "Hueso"]
+
+
+def test_same_name_with_another_sku_is_kept():
+    df = pd.DataFrame({"name": ["Lamp", "Lamp", "Lamp"], "sku": ["L-1", "L-2", ""]})
+    assert extract.dedupe(df)["sku"].tolist() == ["L-1", "L-2"]
 
 
 def test_clean_price_column_is_float_with_empty_for_unreadable(capsys):
