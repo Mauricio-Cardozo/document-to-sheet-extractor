@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.4.0] - 2026-12-27
+
+### Added
+- The web demo explains what the tool does, what it doesn't do and how it's built.
+
 ## [1.3.0] - 2026-12-24
 
 ### Changed
