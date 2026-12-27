@@ -20,7 +20,7 @@ def _reason(i: int, kept: list[int], skus: list[str], names: list[str]) -> str:
         if k < i and skus[i] and skus[i] == skus[k]:
             return f"same SKU as row {k + 1}"
     for k in kept:
-        if k < i and extract._is_duplicate(names[i], names[k]):
+        if k < i and not (skus[i] and skus[k]) and extract._is_duplicate(names[i], names[k]):
             return f"same product as row {k + 1}"
     return "duplicate"
 

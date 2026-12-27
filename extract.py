@@ -5,10 +5,6 @@ from difflib import SequenceMatcher
 
 import pandas as pd
 
-SIZE_TOKENS = {
-    "xs", "s", "m", "l", "xl", "xxl", "xxxl",
-    "chico", "chica", "mediano", "mediana", "grande", "small", "medium", "large",
-}
 UNIT_PATTERNS = [
     (r"(litros|litro|lts|lt|l)", "l"),
     (r"(kilos|kilo|kgs|kg)", "kg"),
@@ -16,8 +12,6 @@ UNIT_PATTERNS = [
     (r"(ml)", "ml"),
 ]
 NUMBER_RE = r"\d+(?:[.,]\d+)?"
-# A number plus its (already normalized) unit, so "500g" and "500kg" differ
-QUANTITY_RE = NUMBER_RE + r"(?:ml|kg|l|g)?"
 
 
 def _normalize_name(s: str) -> str:
@@ -28,22 +22,22 @@ def _normalize_name(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
-def _similar(a: str, b: str) -> float:
-    return SequenceMatcher(None, a, b).ratio()
-
-
-def _sizes(s: str) -> set[str]:
-    return {t for t in re.split(r"[^a-z0-9]+", s) if t in SIZE_TOKENS}
+def _same_word(a: str, b: str) -> bool:
+    """Equal, or a typo or plural of a long word. Never for numbers or short words such as sizes."""
+    if a == b:
+        return True
+    short, long = sorted((a, b), key=len)
+    if len(short) == 4 and short.isalpha() and long == short + "s":
+        return True
+    if len(short) < 5 or any(c.isdigit() for c in a + b):
+        return False
+    return SequenceMatcher(None, a, b).ratio() >= 0.85
 
 
 def _is_duplicate(a: str, b: str) -> bool:
-    """True only if the names are near-identical AND share the same numbers and sizes."""
-    na, nb = _normalize_name(a), _normalize_name(b)
-    if _similar(na, nb) <= 0.85:
-        return False
-    if set(re.findall(QUANTITY_RE, na)) != set(re.findall(QUANTITY_RE, nb)):
-        return False
-    return _sizes(na) == _sizes(nb)
+    """True only if every word has its match, so another size, color or model is another product."""
+    wa, wb = (sorted(re.findall(r"\d+(?:[.,]\d+)?[a-z]*|[^\W_]+", _normalize_name(n))) for n in (a, b))
+    return bool(wa) and len(wa) == len(wb) and all(map(_same_word, wa, wb))
 
 
 def parse_price(s) -> float | None:
@@ -127,14 +121,16 @@ def dedupe(df: pd.DataFrame) -> pd.DataFrame:
     if "sku" in df.columns:
         sku = df["sku"].fillna("").astype(str).str.strip()
         df = df[~(sku.ne("") & sku.duplicated())]
-    # Then fuzzy match on name, keeping size/volume variants
+    # Then fuzzy match on name. Two different SKUs are two products, even with the same name
     if "name" in df.columns:
+        names = df["name"].fillna("").astype(str)
+        skus = df["sku"].fillna("").astype(str).str.strip() if "sku" in df.columns else [""] * len(df)
         seen, keep = [], []
-        for n in df["name"].fillna("").astype(str):
-            if any(_is_duplicate(n, s) for s in seen):
+        for n, sku in zip(names, skus):
+            if any(_is_duplicate(n, s) and not (sku and other and sku != other) for s, other in seen):
                 keep.append(False)
             else:
-                seen.append(n)
+                seen.append((n, sku))
                 keep.append(True)
         df = df[keep]
     return df.reset_index(drop=True)
